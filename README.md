@@ -1,256 +1,260 @@
-# Gerador de Conteudo AI
+# AI Content Generator
 
-Sistema de automacao de conteudo para YouTube usando **N8N**, **OpenAI (GPT-4o)** e **Notion** como hub central. Gera ideias de video alinhadas com a estrategia editorial do creator e transforma ideias aprovadas em roteiros completos — tudo de forma automatica.
+🇺🇸 English · 🇧🇷 [Leia em português](README.pt-BR.md)
 
-A IA pesquisa, estrutura e rascunha. O creator revisa, personaliza e publica. O sistema nao substitui criatividade — elimina o trabalho pesado.
+A YouTube content automation system using **n8n**, **OpenAI (GPT-4o)** and **Notion** as the central hub. It generates
+video ideas aligned with the creator's editorial strategy and turns approved ideas into complete scripts,
+automatically.
 
-## O Problema
+The AI researches, structures and drafts. The creator reviews, personalizes and publishes. The system does not replace
+creativity; it removes the heavy lifting.
 
-Creators de video enfrentam um ciclo repetitivo: pensar em ideias, validar contra o posicionamento do canal, escrever roteiros, preparar metadata para publicacao. Esse trabalho operacional consome horas que poderiam ser investidas em gravacao e conexao com a audiencia.
+> The prompts and the detailed guides in `docs/` are written in Brazilian Portuguese.
 
-## A Solucao
+## The problem
 
-Um workflow automatizado que:
+Video creators face a repetitive cycle: coming up with ideas, checking them against the channel's positioning, writing
+scripts and preparing publishing metadata. This operational work eats hours that could go into recording and
+connecting with the audience.
 
-1. **Gera ideias** alinhadas com a filosofia, pilares de conteudo e voz do canal
-2. **Evita repeticao** consultando ideias ja existentes no Notion
-3. **Roteiriza automaticamente** ideias aprovadas pelo creator
-4. **Entrega roteiros completos** com marcacoes de producao, sugestoes de thumbnail, tags e descricao
+## The solution
 
-O creator mantem controle criativo total: a IA so avanca quando uma ideia recebe status "Aprovada" manualmente.
+An automated workflow that:
 
-## Como Funciona
+1. **Generates ideas** aligned with the channel's philosophy, content pillars and voice
+2. **Avoids repetition** by checking ideas already in Notion
+3. **Writes scripts automatically** for ideas the creator approved
+4. **Delivers complete scripts** with production cues, thumbnail suggestions, tags and description
+
+The creator keeps full creative control: the AI only moves forward when an idea is manually set to "Aprovada"
+(Approved).
+
+## How it works
 
 ```
                     ┌─────────────────────────────────────────────┐
-                    │         WORKFLOW PRINCIPAL (YouTube)          │
+                    │          MAIN WORKFLOW (YouTube)             │
                     │                                              │
                     │  ┌──────────────┐    ┌───────────────────┐  │
- Webhook ──────────►│  │  Gerador de  │    │   Roteirizador    │  │
- (manual/semanal)   │  │   Ideias     │    │   Automatico      │  │
+ Webhook ──────────►│  │    Idea      │    │     Automatic     │  │
+ (manual/weekly)    │  │  generator   │    │   script writer   │  │
                     │  │              │    │                   │  │
-                    │  │ 5 ideias/vez │    │ A cada 30 min     │  │
-                    │  │ GPT-4o       │    │ verifica aprovadas│  │
+                    │  │ 5 ideas/run  │    │ Every 30 min      │  │
+                    │  │ GPT-4o       │    │ checks approved   │  │
                     │  └──────┬───────┘    └───────┬───────────┘  │
                     │         │                    │               │
                     │         ▼                    ▼               │
                     │     ┌────────────────────────────┐          │
-                    │     │      Notion (Hub Central)   │          │
-                    │     │  Ideia → Aprovada →         │          │
-                    │     │  Roteirizada → Filmada →     │          │
-                    │     │  Publicada                   │          │
+                    │     │     Notion (central hub)    │          │
+                    │     │  Idea → Approved →          │          │
+                    │     │  Scripted → Filmed →        │          │
+                    │     │  Published                  │          │
                     │     └────────────────────────────┘          │
                     └─────────────────────────────────────────────┘
 
                     ┌─────────────────────────────────────────────┐
-                    │        WORKFLOWS COMPLEMENTARES              │
+                    │        COMPLEMENTARY WORKFLOWS               │
                     │                                              │
                     │  Newsletter ──► Instagram                   │
                     │       │                                      │
                     │       └──────► LinkedIn                     │
                     │                                              │
-                    │  Opcionais. Geram conteudo derivado          │
-                    │  a partir de uma newsletter central.         │
+                    │  Optional. Derive content from a             │
+                    │  central newsletter.                         │
                     └─────────────────────────────────────────────┘
 ```
 
-## Fluxo 1 — Gerador de Ideias
+## Flow 1: idea generator
 
-Disparado por webhook (manual ou agendado). Gera 5 ideias de video e salva no Notion.
+Triggered by a webhook (manual or scheduled). Generates 5 video ideas and saves them to Notion.
 
 ```
 Webhook
   ↓
-Notion: Busca ideias existentes (evitar repeticao)
+Notion: fetch existing ideas (avoid repetition)
   ↓
-Preparar Prompt: monta contexto com filosofia do canal,
-  pilares de conteudo, canais de referencia e regras de voz
+Build prompt: channel philosophy, content pillars,
+  reference channels and voice rules
   ↓
-OpenAI GPT-4o: Gera 5 ideias (temperature 0.85)
+OpenAI GPT-4o: generate 5 ideas (temperature 0.85)
   ↓
-Separar Ideias: desmembra o JSON em itens individuais
+Split ideas: break the JSON into individual items
   ↓
-Notion: Salva cada ideia com status "Ideia"
-  (titulo, formato, inspiracao, publico-alvo,
-   gancho, keywords, potencial viral)
+Notion: save each idea with status "Ideia"
+  (title, format, inspiration, audience,
+   hook, keywords, viral potential)
 ```
 
-Cada ideia gerada inclui: titulo, insight central, formato sugerido, publico-alvo, gancho para os primeiros 30 segundos, keywords e potencial viral.
+Each idea includes a title, core insight, suggested format, target audience, a hook for the first 30 seconds, keywords
+and viral potential.
 
-## Fluxo 2 — Roteirizador Automatico
+## Flow 2: automatic script writer
 
-Roda a cada 30 minutos. Quando encontra ideias com status "Aprovada", gera roteiros completos.
+Runs every 30 minutes. When it finds ideas with status "Aprovada", it writes complete scripts.
 
 ```
-Schedule Trigger (a cada 30 min)
+Schedule trigger (every 30 min)
   ↓
-Notion API: Busca ideias com status "Aprovada"
+Notion API: fetch ideas with status "Aprovada"
   ↓
-Preparar Prompt: monta contexto do roteiro com
-  marcacoes especiais de producao
+Build prompt: script context with production cues
   ↓
-OpenAI GPT-4o: Gera roteiro completo (temperature 0.75)
+OpenAI GPT-4o: write the full script (temperature 0.75)
   ↓
-Formatar Roteiro: estrutura em Markdown
+Format script: structure it as Markdown
   ↓
-Notion: Atualiza propriedades (status → "Roteirizada")
+Notion: update properties (status → "Roteirizada")
   ↓
-Notion: Adiciona roteiro completo na pagina
+Notion: append the full script to the page
 ```
 
-**Estrutura do roteiro gerado:**
+**Script structure:**
 
-1. **Gancho** (0:00-0:30) — primeiros segundos que prendem
-2. **Intro** (0:30-1:30) — contexto + historia pessoal
-3. **Desenvolvimento** (1:30-8:00) — 3-4 blocos com marcacoes de producao
-4. **Climax** (8:00-9:00) — insight principal
-5. **CTA** (9:00-9:30) — inscricao, newsletter, comentarios
-6. **Encerramento** (9:30-10:00) — despedida pessoal
+1. **Hook** (0:00-0:30): the first seconds that grab attention
+2. **Intro** (0:30-1:30): context and a personal story
+3. **Body** (1:30-8:00): 3-4 blocks with production cues
+4. **Climax** (8:00-9:00): the main insight
+5. **CTA** (9:00-9:30): subscribe, newsletter, comments
+6. **Outro** (9:30-10:00): personal sign-off
 
-**Extras gerados:** 3 opcoes de titulo (A/B test), 3 sugestoes de thumbnail, 10-15 tags YouTube, descricao com timestamps.
+**Extras:** 3 title options (A/B test), 3 thumbnail ideas, 10-15 YouTube tags and a description with timestamps.
 
-### Marcacoes de Producao no Roteiro
+### Production cues in the script
 
-Os roteiros incluem marcacoes que facilitam a gravacao:
-
-| Marcacao | Significado |
+| Cue | Meaning |
 |----------|-------------|
-| `[INSERIR HISTORIA PESSOAL: ...]` | Onde o creator adiciona vivencias proprias |
-| `[NOTA DE PRODUCAO: ...]` | Sugestoes de B-roll, graficos, transicoes |
-| `[GANCHO VISUAL: ...]` | Momentos que precisam de destaque visual |
-| `[PAUSA DRAMATICA]` | Momentos de silencio intencional |
-| `[MUDANCA DE ENERGIA]` | Quando o tom deve mudar |
+| `[INSERIR HISTORIA PESSOAL: ...]` | Where the creator adds their own story |
+| `[NOTA DE PRODUCAO: ...]` | B-roll, graphics and transition suggestions |
+| `[GANCHO VISUAL: ...]` | Moments that need visual emphasis |
+| `[PAUSA DRAMATICA]` | Intentional silence |
+| `[MUDANCA DE ENERGIA]` | When the tone should shift |
 
-## Pipeline de Conteudo no Notion
+## Content pipeline in Notion
 
 ```
-Ideia ──► Aprovada ──► Roteirizada ──► Filmada ──► Publicada
-  │           │             │              │            │
-  │     (manual, pelo   (automatico,   (manual)     (manual)
-  │      creator)        via N8N)
+Idea ──► Approved ──► Scripted ──► Filmed ──► Published
+  │          │            │            │           │
+  │    (manual, by    (automatic,   (manual)    (manual)
+  │     the creator)   via n8n)
   │
-  └── Rejeitada (descartada)
+  └── Rejected (discarded)
 ```
 
-## O Que Voce Precisa Adaptar
+## What you need to adapt
 
-Antes de usar o sistema, personalize estas partes nos prompts do N8N:
+Before using the system, customize these parts of the n8n prompts:
 
-| O que adaptar | Onde no N8N | Referencia |
+| What to adapt | Where in n8n | Reference |
 |--------------|-------------|------------|
-| Identidade do creator | `systemPrompt` no node `Preparar Prompt: YouTube` | [`docs/prompts.md`](docs/prompts.md) |
-| Pilares de conteudo | `systemPrompt` no node `Preparar Prompt: YouTube` | [`docs/prompts.md`](docs/prompts.md) |
-| Voz e regras de titulo | `userPrompt` no node `Preparar Prompt: YouTube` | [`docs/prompts.md`](docs/prompts.md) |
-| Canais de referencia | `systemPrompt` no node `Preparar Prompt: YouTube` | [`docs/prompts.md`](docs/prompts.md) |
-| Publico-alvo | `systemPrompt` no node `Preparar Prompt: YouTube` | [`docs/prompts.md`](docs/prompts.md) |
-| Estilo do roteiro | `systemPrompt` no node `Preparar Prompt: Roteiro` | [`docs/prompts.md`](docs/prompts.md) |
-| Estrutura do roteiro | `userPrompt` no node `Preparar Prompt: Roteiro` | [`docs/prompts.md`](docs/prompts.md) |
+| Creator identity | `systemPrompt` in the `Preparar Prompt: YouTube` node | [`docs/prompts.md`](docs/prompts.md) |
+| Content pillars | `systemPrompt` in the `Preparar Prompt: YouTube` node | [`docs/prompts.md`](docs/prompts.md) |
+| Voice and title rules | `userPrompt` in the `Preparar Prompt: YouTube` node | [`docs/prompts.md`](docs/prompts.md) |
+| Reference channels | `systemPrompt` in the `Preparar Prompt: YouTube` node | [`docs/prompts.md`](docs/prompts.md) |
+| Target audience | `systemPrompt` in the `Preparar Prompt: YouTube` node | [`docs/prompts.md`](docs/prompts.md) |
+| Script style | `systemPrompt` in the `Preparar Prompt: Roteiro` node | [`docs/prompts.md`](docs/prompts.md) |
+| Script structure | `userPrompt` in the `Preparar Prompt: Roteiro` node | [`docs/prompts.md`](docs/prompts.md) |
 
-Guia completo de adaptacao: [`docs/customization.md`](docs/customization.md)
+Full adaptation guide: [`docs/customization.md`](docs/customization.md)
 
-## Pre-requisitos
+## Prerequisites
 
-- **N8N** (self-hosted ou cloud) — v1.0+
-- **OpenAI API Key** — com acesso ao GPT-4o
-- **Notion** — Workspace com Integration configurada
-- **Node.js** — v16+ (apenas para `generate-workflows.js`)
+- **n8n** (self-hosted or cloud), v1.0+
+- **OpenAI API key** with GPT-4o access
+- **Notion** workspace with an integration configured
+- **Node.js** v16+ (only for `generate-workflows.js`)
 
-## Setup Rapido
+## Quick setup
 
-### 1. Credenciais no N8N
+### 1. Credentials in n8n
 
-| Credencial | Tipo |
+| Credential | Type |
 |-----------|------|
 | OpenAI | OpenAI API |
 | Notion | Notion API |
 
-### 2. Database no Notion
+### 2. Notion database
 
-Crie o database de YouTube com as propriedades listadas em [`docs/notion-setup.md`](docs/notion-setup.md).
+Create the YouTube database with the properties listed in [`docs/notion-setup.md`](docs/notion-setup.md).
 
-Configure o ID como variavel de ambiente `NOTION_YOUTUBE_DB_ID` no N8N (Settings → Variables).
+Set its ID as the `NOTION_YOUTUBE_DB_ID` environment variable in n8n (Settings → Variables).
 
-### 3. Importar o Workflow
+### 3. Import the workflow
 
-1. Abra o N8N
+1. Open n8n
 2. **"+ Add Workflow"** → **"Import from File"**
-3. Selecione `workflows/youtube-content.json`
-4. Mapeie as credenciais (Notion + OpenAI)
-5. Ative o workflow
+3. Select `workflows/youtube-content.json`
+4. Map the credentials (Notion + OpenAI)
+5. Activate the workflow
 
-### 4. Personalizar os Prompts
+### 4. Customize the prompts
 
-Edite os Code nodes `Preparar Prompt: YouTube` e `Preparar Prompt: Roteiro` com a identidade do seu canal. Veja [`docs/prompts.md`](docs/prompts.md) para a estrutura completa e [`docs/customization.md`](docs/customization.md) para o guia passo a passo.
+Edit the `Preparar Prompt: YouTube` and `Preparar Prompt: Roteiro` Code nodes with your channel's identity. See
+[`docs/prompts.md`](docs/prompts.md) for the full structure and [`docs/customization.md`](docs/customization.md) for
+the step-by-step guide.
 
-### 5. Usar
+### 5. Use it
 
-- Dispare o webhook para gerar ideias
-- Revise no Notion e mude o status para "Aprovada"
-- O roteirizador gera o roteiro em ate 30 minutos
+- Trigger the webhook to generate ideas
+- Review them in Notion and set the status to "Aprovada"
+- The script writer produces the script within 30 minutes
 
-## Workflows Complementares
+## Complementary workflows
 
-Os workflows 01-03 sao opcionais e podem ser gerados pelo script `generate-workflows.js`. Eles criam conteudo derivado para outras plataformas:
+Workflows 01-03 are optional and generated by `generate-workflows.js`. They create derived content for other
+platforms:
 
-| # | Workflow | Arquivo | Descricao |
+| # | Workflow | File | Description |
 |---|---------|---------|-----------|
-| 01 | Newsletter | `01-newsletter-pipeline.json` | Pipeline completo de newsletter |
-| 02 | Instagram | `02-instagram-content.json` | Posts derivados da newsletter |
-| 03 | LinkedIn | `03-linkedin-content.json` | Posts reflexivos derivados da newsletter |
+| 01 | Newsletter | `01-newsletter-pipeline.json` | Full newsletter pipeline |
+| 02 | Instagram | `02-instagram-content.json` | Posts derived from the newsletter |
+| 03 | LinkedIn | `03-linkedin-content.json` | Reflective posts derived from the newsletter |
 
 ```bash
 node generate-workflows.js
 ```
 
-## Modelo de IA
+## AI model
 
-| Modelo | Uso recomendado | Custo |
+| Model | Recommended use | Cost |
 |--------|----------------|-------|
-| `gpt-4o` | Ideias e roteiros (padrao) | ~$0.50/execucao |
-| `gpt-4o-mini` | Testes rapidos | ~$0.05/execucao |
+| `gpt-4o` | Ideas and scripts (default) | ~$0.50/run |
+| `gpt-4o-mini` | Quick tests | ~$0.05/run |
 
-## Custos Estimados
+## Estimated costs
 
-| Componente | Frequencia | Custo/mes |
+| Component | Frequency | Cost/month |
 |-----------|-----------|-----------|
-| YouTube (ideias) | 1x/semana | ~$1-2 |
-| YouTube (roteiros) | Sob demanda | ~$0.50/roteiro |
-| Newsletter (opcional) | 1x/dia | ~$15-25 |
-| Instagram (opcional) | 1x/dia | ~$3-5 |
-| LinkedIn (opcional) | 3x/semana | ~$2-3 |
+| YouTube (ideas) | 1x/week | ~$1-2 |
+| YouTube (scripts) | On demand | ~$0.50/script |
+| Newsletter (optional) | 1x/day | ~$15-25 |
+| Instagram (optional) | 1x/day | ~$3-5 |
+| LinkedIn (optional) | 3x/week | ~$2-3 |
 
 ## Troubleshooting
 
-| Problema | Solucao |
+| Problem | Fix |
 |----------|---------|
-| Notion erro 401 | Verifique se a Integration tem acesso ao database |
-| OpenAI erro 429 | Rate limit — aumente o timeout ou adicione retry |
-| Roteiro nao gerado | Confirme que o status no Notion e exatamente `Aprovada` |
-| Ideias repetidas | O prompt ja filtra ideias existentes; verifique se o node Notion busca todas |
-| JSON invalido do GPT | O codigo tem fallback com regex; se persistir, reduza `temperature` |
+| Notion error 401 | Check that the integration has access to the database |
+| OpenAI error 429 | Rate limit: increase the timeout or add retries |
+| No script generated | Make sure the Notion status is exactly `Aprovada` |
+| Repeated ideas | The prompt already filters existing ideas; check that the Notion node fetches all of them |
+| Invalid JSON from GPT | The code has a regex fallback; if it persists, lower the `temperature` |
 
-## Estrutura do Projeto
+## Project structure
 
 ```
 ├── workflows/
-│   ├── youtube-content.json           ← Workflow principal (gerador + roteirizador)
-│   ├── 01-newsletter-pipeline.json    # Pipeline da newsletter (gerado)
-│   ├── 02-instagram-content.json      # Posts Instagram (gerado)
-│   └── 03-linkedin-content.json       # Posts LinkedIn (gerado)
+│   ├── youtube-content.json           ← Main workflow (generator + script writer)
+│   ├── 01-newsletter-pipeline.json    # Newsletter pipeline (generated)
+│   ├── 02-instagram-content.json      # Instagram posts (generated)
+│   └── 03-linkedin-content.json       # LinkedIn posts (generated)
 ├── docs/
-│   ├── notion-setup.md                # Setup do database Notion
-│   ├── youtube-workflow.md            # Documentacao tecnica do workflow
-│   ├── prompts.md                     # Estrutura e anatomia dos prompts
-│   └── customization.md              # Guia de adaptacao para novos creators
-├── generate-workflows.js              # Script que gera workflows 01-03
-├── .env.example                       # Variaveis de ambiente
+│   ├── notion-setup.md                # Notion database setup
+│   ├── youtube-workflow.md            # Technical docs for each node
+│   ├── prompts.md                     # Prompt structure and anatomy
+│   └── customization.md               # Adaptation guide for new creators
+├── generate-workflows.js              # Generates workflows 01-03
+├── .env.example                       # Environment variables
 ├── .gitignore
 └── README.md
 ```
-
-## Documentacao
-
-- [`docs/customization.md`](docs/customization.md) — Guia de adaptacao para novos creators
-- [`docs/prompts.md`](docs/prompts.md) — Estrutura dos prompts e como personalizar
-- [`docs/notion-setup.md`](docs/notion-setup.md) — Como configurar o database no Notion
-- [`docs/youtube-workflow.md`](docs/youtube-workflow.md) — Documentacao tecnica de cada node
